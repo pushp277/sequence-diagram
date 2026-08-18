@@ -1,0 +1,21 @@
+@startuml
+    participant "Let's Split Client" as client
+    participant "lets-split spring gateway" as sgw
+    participant "lets-split service" as splitService
+    participant "Database" as db
+
+group auth
+    client -> sgw : POST/GET /api/v1/** \n{Authorization: header.claims.sign}
+    sgw -> splitService : some request
+    splitService -> splitService : compute
+    splitService --> client : response
+
+    alt Failed Autentication
+    sgw --> client : 401 Unauthorized
+    end
+end group
+
+group add expense
+    client -> sgw : POST /api/v1/add-expense \n{groupId: string, reciepant: string,}
+end group
+@enduml
