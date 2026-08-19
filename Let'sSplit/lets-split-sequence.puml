@@ -16,6 +16,15 @@ group auth
 end group
 
 group add expense
-    client -> sgw : POST /api/v1/add-expense \n{groupId: string, reciepant: string,}
+    client -> sgw : POST /api/sgw/v1/add-expense \n{groupId: gp123, \nrecipientId: r123, \namount: -2333, \ncontext: Shopping, \ncurrenty: YEN\n}
+    sgw -> splitService : POST /api/v1/add-expense
+    splitService -> splitService : decides the graph
+    splitService -> db: update groupId:recipientId:currency
+    db --> splitService
+    splitService --> sgw : 200 OK
+    sgw --> client: 200 OK
 end group
+
+group split bills
+    client -> sgw: POST /api/sgw/v1/split-bill \n{groupId: gp123, \n{recipientIds: [] \namount: 2345, \ncontext: Shopping, \ncurrenty
 @enduml
