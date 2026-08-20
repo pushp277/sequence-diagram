@@ -13,18 +13,52 @@ group auth
     alt Failed Autentication
     sgw --> client : 401 Unauthorized
     end
-end group
+end
 
-group add expense
-    client -> sgw : POST /api/sgw/v1/add-expense \n{groupId: gp123, \nrecipientId: r123, \namount: -2333, \ncontext: Shopping, \ncurrenty: YEN\n}
-    sgw -> splitService : POST /api/v1/add-expense
-    splitService -> splitService : decides the graph
-    splitService -> db: update groupId:recipientId:currency
-    db --> splitService
+group "create group"
+    client -> sgw : POST /api/gw/lets-split/v1/create-group \n{\ngroupName: "group", \nmemberIds: [r123, r234, r456], \nmemeberRoles: {r123 : admin}, \ngroupIcon: "http://object-storage/a234-b324"\n}
+    sgw -> splitService : POST /api/v1/create-group
+    splitService -> db : KEY userId:groupId
+    db --> splitService :
     splitService --> sgw : 200 OK
     sgw --> client: 200 OK
-end group
+end
+
+group "Add members"
+    client -> sgw: POST /api/gw/lets-split/v1/add-member \n{userId: r123, \ngroupId: group, \nrole: member}
+    sgw -> splitService: POST /api/v1/add-member
+    splitService -> db : add member
+    db --> splitService : 200 OK
+    splitService --> sgw : 200 OK
+    sgw --> client : 200 OK
+end
+
+group "Update Group Name or Icon"
+    client -> sgw : PUT /api/gw/lets-split/v1/group/{groupName} \n{groupIcon: http://object-storage/a3534-b3453}
+    sgw -> splitService: PUT /api/v1/group/{groupName}
+    splitService -> db: 200 OK
+    db --> splitService: 200 OK
+    splitService --> sgw: 200 OK
+    sgw --> client: 200 OK
+end
+
+group add expense
+    client -> sgw : POST /api/gw/lets-split/v1/add-expense \n{ \nrecipientId: r123, \namount: -2333, \ncontext: Shopping, \ncurrenty: YEN\n}
+    sgw -> splitService : POST /api/v1/add-expense
+    splitService -> splitService : decides the graph
+    splitService -> db: update KEY recipientId:currency
+    db --> splitService:
+    splitService --> sgw : 200 OK
+    sgw --> client: 200 OK
+end
 
 group split bills
-    client -> sgw: POST /api/sgw/v1/split-bill \n{groupId: gp123, \n{recipientIds: [] \namount: 2345, \ncontext: Shopping, \ncurrenty
+    client -> sgw: POST /api/gw/lets-split/v1/split-bill \n{groupId: gp123, \n{recipientIds: [r123, r234, r456] \namount: 2345, \ncontext: Shopping, \ncurrenty: YEN}
+    sgw -> splitService: POST /api/v1/split-bill
+    splitService -> splitService
+    splitService -> db:
+    db --> splitService:
+    splitService --> sgw: 200 OK
+    sgw --> client : 200 OK
+end
 @enduml
