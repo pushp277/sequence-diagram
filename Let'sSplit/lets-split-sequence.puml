@@ -48,7 +48,7 @@ group add expense
     splitService -> splitService : decides the graph
     splitService -> db: update KEY recipientId:currency
     db --> splitService:
-    splitService --> sgw : 200 OK
+    splitService --> sgw : 200 OK {\n owed-amount: 234, }
     sgw --> client: 200 OK
 end
 
