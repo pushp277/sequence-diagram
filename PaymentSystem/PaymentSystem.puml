@@ -1,0 +1,18 @@
+@startuml
+participant Customer as customer
+participant Merchant as merchant
+participant PSP as psp
+participant "Card network" as cardNetwork
+participant "issuing Bank" as issuingBank
+
+
+customer -> merchant : Payment request
+merchant -> psp : PaymentIntent
+psp -> cardNetwork : authorization request
+cardNetwork -> issuingBank : validate card and funds
+issuingBank --> cardNetwork : approve and hold funds
+cardNetwork --> psp : authorization Code
+psp --> merchant : Payment confirmation
+merchant --> customer: payment done
+
+@enduml
