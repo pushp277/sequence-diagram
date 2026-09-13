@@ -6,6 +6,7 @@ participant "Card network" as cardNetwork
 participant "issuing Bank" as issuingBank
 
 
+
 customer -> merchant : Payment request
 merchant -> psp : PaymentIntent
 psp -> cardNetwork : authorization request
@@ -14,5 +15,10 @@ issuingBank --> cardNetwork : approve and hold funds
 cardNetwork --> psp : authorization Code
 psp --> merchant : Payment confirmation
 merchant --> customer: payment done
-
+alt declined
+    issuingBank --> cardNetwork: decline reason
+    cardNetwork --> psp : deline code
+    psp --> merchant: payment fail
+    merchant --> customer: payment declined
+end
 @enduml
